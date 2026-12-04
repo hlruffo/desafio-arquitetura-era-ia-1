@@ -15,11 +15,11 @@ As features fazem trabalho síncrono e precisam manter o contrato já caracteriz
 
 ## Decisão
 
-As features recebem o contrato `Gateway` definido em `helpdesk/ports.py`. `main.py` compõe as rotas com `GatewayHTTPClient`, definido em `helpdesk/adapters/gateway.py`. O cliente usa timeout de 20 segundos, no máximo duas tentativas para timeout, falha de transporte, 429 ou 5xx e backoff exponencial de 100 ms.
+As features recebem o contrato `Gateway` definido em `helpdesk/ports.py`. `main.py` compõe as rotas com `GatewayHTTPClient`, definido em `helpdesk/adapters/gateway.py`. Na versão final, o cliente da app usa timeout explícito de 14 segundos e uma tentativa HTTP. O gateway concentra timeout de 2 segundos por chamada ao provider, duas tentativas por destino e backoff exponencial de 100 ms. Isso evita multiplicar tentativas em camadas e deixa tempo para fallback antes do limite síncrono de 15 segundos.
 
 ## Consequências
 
-O ponto de composição conhece o adaptador concreto, mas as features não. A dependência da aplicação é explícita nos parâmetros das operações e simples de substituir por um fake em testes unitários futuros. A saída HTTP continua acumulada e síncrona nesta fase.
+O ponto de composição conhece o adaptador concreto, mas as features não. A dependência da aplicação é explícita nos parâmetros das operações. O mesmo adaptador implementa geração HTTP e SSE; a app transmite SSE pela borda e o gateway traduz os dois formatos do provider.
 
 ## Evidência
 

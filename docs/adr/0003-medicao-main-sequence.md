@@ -19,7 +19,7 @@ O desafio fixa uma régua AST sobre módulos Python e pede CSV e gráfico compar
 
 ## Consequências
 
-O resultado pode ser recalculado sobre qualquer checkout. Os dados de baseline vêm da tag `v1-coupled` numa worktree temporária. Tipos concretos de schemas podem continuar próximos da zona de dor por estabilidade de domínio; serão descritos como tais no plano quando a medição confirmar. Módulos de feature e adaptador não são exceções.
+O resultado pode ser recalculado sobre qualquer checkout. Os dados de baseline vêm da tag `v1-coupled` numa worktree temporária. Na `main`, as únicas exceções à zona de dor são `config` e `schemas`: `config` guarda valores concretos de composição (URL/chave lógicas, timeouts e capacidades lógicas), e `schemas` guarda tipos de entrada/saída do domínio. Ambos mudam por configuração ou evolução do contrato, não por troca de provider; introduzir herança artificial para melhorar a métrica aumentaria o acoplamento real. Módulos de feature e `adapters.gateway` não são exceções.
 
 ## Evidência
 

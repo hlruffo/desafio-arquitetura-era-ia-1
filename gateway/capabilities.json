@@ -1,18 +1,21 @@
 {
   "ticket-classification": {
-    "provider": "openai",
-    "model": "gpt-fake-large"
+    "primary": {"provider": "openai", "model": "gpt-fake-large"},
+    "fallback": {"provider": "anthropic", "model": "claude-fake-large"},
+    "weak": {"provider": "openai", "model": "gpt-fake-mini"}
   },
   "order-extraction": {
-    "provider": "openai",
-    "model": "gpt-fake-large"
+    "primary": {"provider": "openai", "model": "gpt-fake-large"},
+    "fallback": {"provider": "anthropic", "model": "claude-fake-large"}
   },
   "reply-suggestion": {
-    "provider": "anthropic",
-    "model": "claude-fake-large"
+    "primary": {"provider": "anthropic", "model": "claude-fake-large"},
+    "fallback": {"provider": "openai", "model": "gpt-fake-large"},
+    "weak": {"provider": "anthropic", "model": "claude-fake-mini"}
   },
   "topic-report": {
-    "provider": "anthropic",
-    "model": "claude-fake-large"
+    "primary": {"provider": "anthropic", "model": "claude-fake-large"},
+    "fallback": {"provider": "openai", "model": "gpt-fake-large"},
+    "weak": {"provider": "anthropic", "model": "claude-fake-mini"}
   }
 }

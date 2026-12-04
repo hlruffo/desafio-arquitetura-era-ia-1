@@ -9,6 +9,8 @@ services:
 
   gateway:
     build: ./gateway
+    ports:
+      - "8091:8091"
     environment:
       FAKE_OPENAI_KEY: ${FAKE_OPENAI_KEY:?set FAKE_OPENAI_KEY in .env}
       FAKE_ANTHROPIC_KEY: ${FAKE_ANTHROPIC_KEY:?set FAKE_ANTHROPIC_KEY in .env}
@@ -48,7 +50,5 @@ services:
       timeout: 3s
       retries: 20
     depends_on:
-      provider-fake:
-        condition: service_healthy
       gateway:
         condition: service_healthy

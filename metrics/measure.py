@@ -54,7 +54,11 @@ def abstract_class(node: ast.ClassDef) -> bool:
 
 def measure(source: Path) -> list[dict[str, float | int | str]]:
     root = source.resolve()
+    if not root.is_dir():
+        raise NotADirectoryError(f"Source directory does not exist: {root}")
     files = sorted(path for path in root.rglob("*.py") if path.name != "__init__.py")
+    if not files:
+        raise ValueError(f"No Python components found under {root}")
     components = {component_name(path, root): path for path in files}
     package = root.name
     graph: dict[str, set[str]] = {}
