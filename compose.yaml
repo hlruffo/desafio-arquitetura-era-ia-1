@@ -1,9 +1,29 @@
 services:
   provider-fake:
     build: ./provider-fake
-    env_file: .env
+    environment:
+      FAKE_OPENAI_KEY: ${FAKE_OPENAI_KEY:?set FAKE_OPENAI_KEY in .env}
+      FAKE_ANTHROPIC_KEY: ${FAKE_ANTHROPIC_KEY:?set FAKE_ANTHROPIC_KEY in .env}
     ports:
       - "8090:8090"
+
+  gateway:
+    build: ./gateway
+    environment:
+      FAKE_OPENAI_KEY: ${FAKE_OPENAI_KEY:?set FAKE_OPENAI_KEY in .env}
+      FAKE_ANTHROPIC_KEY: ${FAKE_ANTHROPIC_KEY:?set FAKE_ANTHROPIC_KEY in .env}
+      GATEWAY_API_KEY: ${GATEWAY_API_KEY:?set GATEWAY_API_KEY in .env}
+      GATEWAY_CONFIG: /etc/gateway/capabilities.json
+    volumes:
+      - ./gateway/capabilities.json:/etc/gateway/capabilities.json:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8091/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      provider-fake:
+        condition: service_healthy
 
   edge:
     image: nginx:1.27-alpine
@@ -17,7 +37,9 @@ services:
 
   app:
     build: ./app
-    env_file: .env
+    environment:
+      GATEWAY_URL: http://gateway:8091
+      GATEWAY_API_KEY: ${GATEWAY_API_KEY:?set GATEWAY_API_KEY in .env}
     volumes:
       - ./data:/data:ro
     healthcheck:
@@ -27,4 +49,6 @@ services:
       retries: 20
     depends_on:
       provider-fake:
+        condition: service_healthy
+      gateway:
         condition: service_healthy

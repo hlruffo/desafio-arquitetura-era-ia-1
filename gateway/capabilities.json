@@ -1,0 +1,18 @@
+{
+  "ticket-classification": {
+    "provider": "openai",
+    "model": "gpt-fake-large"
+  },
+  "order-extraction": {
+    "provider": "openai",
+    "model": "gpt-fake-large"
+  },
+  "reply-suggestion": {
+    "provider": "anthropic",
+    "model": "claude-fake-large"
+  },
+  "topic-report": {
+    "provider": "anthropic",
+    "model": "claude-fake-large"
+  }
+}

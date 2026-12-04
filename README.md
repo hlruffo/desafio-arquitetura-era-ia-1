@@ -1,5 +1,31 @@
 # Da integração frágil à arquitetura resiliente: IA em produção num helpdesk
 
+## Implementação desta entrega: v2-decoupled
+
+Esta árvore implementa a fase `v2-decoupled`: as quatro rotas continuam síncronas e preservam o contrato caracterizado. A aplicação solicita capacidades lógicas por HTTP ao serviço local `gateway`; somente `gateway/capabilities.json` conhece os modelos físicos. O gateway converte as chamadas para os formatos OpenAI Chat Completions e Anthropic Messages. A aplicação recebe apenas `GATEWAY_API_KEY`; as credenciais `FAKE_*` são fornecidas ao `gateway` e ao `provider-fake`.
+
+O cliente da aplicação e o gateway usam timeout explícito de 20 segundos e no máximo duas tentativas para timeout, falha de transporte, HTTP 429 ou 5xx, com backoff exponencial de 100 ms. As capacidades usam somente modelos `large`. Esta fase ainda não configura fallback entre providers, orçamento, limite de requisições ou modos streaming/assíncrono: o serviço responde erros do provider após esgotar as tentativas. Esses itens pertencem à evolução posterior descrita no enunciado.
+
+### Como rodar esta versão
+
+```sh
+cp .env.example .env
+docker compose up -d --build --wait
+curl -s localhost:8000/health
+python -m unittest discover -s tests/characterization -v
+```
+
+Para medir a versão atual, instale `metrics/requirements.txt` e rode `python metrics/measure.py app/helpdesk main`. Para reproduzir a baseline v1 com o mesmo script:
+
+```sh
+git worktree add --detach /tmp/origin-v1-coupled v1-coupled
+python metrics/measure.py /tmp/origin-v1-coupled/app/helpdesk v1-coupled
+```
+
+Para trocar um modelo, edite apenas o campo `model` da capacidade em `gateway/capabilities.json` e execute `docker compose restart gateway`; a aplicação não precisa ser reconstruída ou reiniciada.
+
+Os resultados pedidos desta fase estão em `metrics/results/v1-coupled.{csv,png}` e `v2-decoupled.{csv,png}`. A caracterização permanece inalterada em `tests/characterization/test_api.py`. Como esta entrega não cria commit nem tag, `v2-decoupled` é aqui o nome do resultado medido, não uma tag git.
+
 ## Descrição
 
 Neste desafio você recebe uma aplicação com IA do jeito que ela costuma nascer (acoplada, síncrona, com o provider espalhado pelo código), mede o quanto isso custa e a leva, com decisões registradas e evidência medida, até um estado em que trocar de modelo ou de provider é uma mudança de configuração, e não um projeto.
